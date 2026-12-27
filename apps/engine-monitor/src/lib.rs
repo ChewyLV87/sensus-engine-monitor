@@ -31,7 +31,7 @@ fn refresh_gauges(ui: &Main, p: Prefs, demo: bool) {
         let recorded = if replay { frame.and_then(|f| f[i]) } else { None };
         let value = if demo { Some(v) } else { recorded };
         let readout = if demo { if i == 0 {format!("{v:.2}")} else {example.into()} }
-                      else if let Some(m)=recorded { format!("{m:.0}") } else {"N/A".into()};
+                      else if let Some(m)=recorded { match i { 0 | 5 => format!("{m:.2}"), 6 | 7 | 10 => format!("{m:.1}"), _ => format!("{m:.0}") } } else {"N/A".into()};
         Gauge { label:name.into(), short_name:SHORT_NAMES[i].into(), metric_id:i as i32, unit:unit.into(), readout:readout.into(), valid:value.is_some(),
           fraction:value.map(|x| ((x-min)/(max-min)).clamp(0.,1.)).unwrap_or(0.), low:low.into(), high:high.into() }
     }).collect();
