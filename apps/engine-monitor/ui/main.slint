@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { App, AppWindow, Keys, Look } from "kit/kit.slint";
+import { Gauge, State } from "state.slint";
+import { HomePage } from "home.slint";
+import { SettingsPage } from "settings.slint";
+import { TripPage } from "trip.slint";
+import { SportPanel, SportHeader, SportButton } from "sport.slint";
+export { App, Keys, Look, Gauge, State }
+export component Main inherits AppWindow {
+    title: "Engine Monitor";
+    logo: @image-url("../icons/icon.svg");
+    if !App.full: Rectangle {
+        width: 100%; height: 100%; background: #101010;
+        VerticalLayout { padding: 6px; spacing: 5px;
+            SportHeader { }
+            SportPanel { vertical-stretch: 1;
+                if State.gauges.length >= 2: HorizontalLayout { padding: 9px; spacing: 8px;
+                    for i in 2: Rectangle { horizontal-stretch: 1;
+                        VerticalLayout { spacing: 3px; alignment: center;
+                            Text { text: State.gauges[i].label; color: #dddddd; font-size: 13px; horizontal-alignment: center; overflow: elide; }
+                            Text { text: State.gauges[i].readout; color: #ffffff; font-size: 34px; font-weight: 700; horizontal-alignment: center; }
+                            Text { text: State.gauges[i].unit; color: State.hot; font-size: 13px; horizontal-alignment: center; }
+                        }
+                    }
+                }
+            }
+            SportButton { label: "Open"; selected: true; clicked => { App.open-full(); } }
+        }
+    }
+    if App.full && App.page == 0: HomePage { width: 100%; height: 100%; }
+    if App.full && App.page == 1: SettingsPage { width: 100%; height: 100%; }
+    if App.full && App.page == 2: TripPage { width: 100%; height: 100%; }
+}

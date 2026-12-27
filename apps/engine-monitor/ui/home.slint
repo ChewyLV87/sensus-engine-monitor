@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Gauge, State } from "state.slint";
+import { ReferenceBackground, ReferenceFrame, ReferenceNav, SportHeader } from "sport.slint";
+
+// Readings are native Slint text; the metallic bezel is an original static asset.
+component Arc inherits Path {
+    in property <float> end: 1;
+    in property <brush> ink;
+    in property <length> line: 4px;
+    viewbox-width: 100; viewbox-height: 100;
+    stroke: root.ink; stroke-width: root.line; stroke-line-cap: round;
+    MoveTo { x: 50 + 39 * cos(135deg); y: 50 + 39 * sin(135deg); }
+    ArcTo { x: 50 + 39 * cos((135 + 270 * root.end)*1deg); y: 50 + 39 * sin((135 + 270 * root.end)*1deg); radius-x: 39; radius-y: 39; large-arc: root.end > 0.6667; sweep: true; }
+}
+component ChromeGauge inherits Rectangle {
+    in property <Gauge> info;
+    face := Rectangle { width: min(parent.width - 4px, parent.height - 2px); height: self.width;
+        Image { source: @image-url("ref-assets/chrome-dial.png"); width: 100%; height: 100%; }
+        Arc { width: 100%; height: 100%; ink: #2b2b2b; line: 2px; }
+        if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.glow; line: 10px; end: root.info.fraction; }
+        if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.mid; line: 7px; end: root.info.fraction; }
+        if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.accent; line: 3px; end: root.info.fraction; }
+        if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.hot; line: 1px; end: root.info.fraction; }
+        for k in 25: Path {
+            width: 100%; height: 100%; viewbox-width: 100; viewbox-height: 100;
+            stroke-width: k == 0 || k == 6 || k == 12 || k == 18 || k == 24 ? 1.6px : 0.65px;
+            stroke: root.info.valid && root.info.fraction >= k * 1.0 / 24.0 ? State.hot : State.accent;
+            MoveTo { x: 50 + 35 * cos((135 + 11.25 * k)*1deg); y: 50 + 35 * sin((135 + 11.25 * k)*1deg); }
+            LineTo { x: 50 + 40.5 * cos((135 + 11.25 * k)*1deg); y: 50 + 40.5 * sin((135 + 11.25 * k)*1deg); }
+        }
+        Text { x: parent.width * 0.15; width: 70%; y: parent.height * 0.22; height: 30px; text: root.info.short-name; color: #f0f0f0; font-size: 13px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
+        Text { x: parent.width * 0.09; width: 82%; y: parent.height * 0.42; height: 39px; text: root.info.readout; color: #f6f6f6; font-size: 36px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+        Text { x: parent.width * 0.15; width: 70%; y: parent.height * 0.68; height: 20px; text: root.info.unit; color: #ededed; font-size: 15px; font-weight: 600; font-italic: true; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+component MetricIcon inherits Image {
+    in property <int> metric-id;
+    source: root.metric-id == 0 ? @image-url("ref-assets/icon-boost.png") : root.metric-id == 1 ? @image-url("ref-assets/icon-power.png") : root.metric-id == 2 ? @image-url("ref-assets/icon-torque.png") : root.metric-id == 3 ? @image-url("ref-assets/icon-coolant.png") : root.metric-id == 4 ? @image-url("ref-assets/icon-oil.png") : root.metric-id == 5 ? @image-url("ref-assets/icon-gforce.png") : root.metric-id == 6 ? @image-url("ref-assets/icon-dpf.png") : root.metric-id == 7 ? @image-url("ref-assets/icon-fuel.png") : root.metric-id == 8 ? @image-url("ref-assets/icon-drop.png") : root.metric-id == 9 ? @image-url("ref-assets/icon-adblue.png") : @image-url("ref-assets/icon-battery.png");
+    colorize: State.accent;
+}
+component MetricCard inherits Rectangle {
+    in property <Gauge> info;
+    ReferenceFrame { kind: 1; width: 100%; height: 100%; }
+    MetricIcon { x: 9px; y: (parent.height - 29px)/2; width: 29px; height: 29px; metric-id: root.info.metric-id; }
+    Rectangle { x: 44px; y: 5px; width: 1px; height: parent.height - 10px; background: #666666; }
+    Text { x: 52px; y: 3px; width: parent.width - 59px; height: 16px; text: root.info.short-name; color: #ededed; font-size: 11px; font-weight: 700; font-italic: true; overflow: elide; }
+    Text { x: 52px; y: 16px; width: parent.width - 59px; height: 23px; text: root.info.readout + " " + root.info.unit; color: #ffffff; font-size: 18px; font-weight: 700; font-italic: true; overflow: elide; }
+}
+component SegmentedBar inherits Rectangle {
+    in property <float> fraction;
+    in property <bool> valid;
+    for i in 23: Path {
+        x: i * (parent.width / 23); width: parent.width / 23 - 1px; height: 100%;
+        viewbox-width: 16; viewbox-height: 10;
+        fill: root.valid && root.fraction >= (i+1) * 1.0 / 23.0 ? @linear-gradient(180deg, State.hot 0%, State.accent 45%, State.mid 100%) : @linear-gradient(180deg,#565656 0%,#252525 100%);
+        MoveTo { x: 6; y: 0; } LineTo { x: 16; y: 0; } LineTo { x: 10; y: 10; } LineTo { x: 0; y: 10; } LineTo { x: 6; y: 0; }
+    }
+}
+component PowerPanel inherits Rectangle {
+    in property <Gauge> info;
+    ReferenceFrame { width: 100%; height: 100%; }
+    Text { x: 33px; width: parent.width * 0.36 - 35px; y: 2px; height: 28px; text: root.info.short-name; color: #ffffff; font-size: 17px; font-weight: 700; font-italic: true; vertical-alignment: center; overflow: elide; }
+    Path { x: parent.width * 0.43; y: 6px; width: 7px; height: 22px; viewbox-width: 7; viewbox-height: 22; stroke: #b7b7b7; stroke-width: 1px; MoveTo { x: 6; y: 0; } LineTo { x: 1; y: 22; } }
+    Text { x: parent.width * 0.47; width: parent.width * 0.30; y: 0px; height: 31px; text: root.info.readout; color: #ffffff; font-size: 29px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+    Text { x: parent.width * 0.78; width: parent.width * 0.17; y: 6px; height: 23px; text: root.info.unit; color: #eeeeee; font-size: 15px; font-weight: 600; font-italic: true; vertical-alignment: center; overflow: elide; }
+    SegmentedBar { x: 34px; y: parent.height - 13px; width: parent.width - 66px; height: 8px; fraction: root.info.fraction; valid: root.info.valid; }
+}
+component ForcePanel inherits Rectangle {
+    in property <Gauge> info;
+    ReferenceFrame { width: 100%; height: 100%; }
+    Text { x: 24px; y: 0px; width: parent.width * 0.33 - 24px; height: 100%; text: root.info.short-name; color: #ffffff; font-size: 16px; font-weight: 700; font-italic: true; vertical-alignment: center; overflow: elide; }
+    Text { x: parent.width * 0.34; y: 0px; width: parent.width * 0.44; height: 100%; text: root.info.readout + " " + root.info.unit; color: #ffffff; font-size: 25px; font-weight: 700; font-italic: true; vertical-alignment: center; overflow: elide; }
+    Rectangle { x: parent.width - self.width - 9px; width: parent.height - 2px; height: self.width;
+        Image { source: @image-url("ref-assets/icon-gforce.png"); colorize: State.accent; width: 100%; height: 100%; }
+        // A sample dot in demo only; no direction inferred from a scalar reading.
+        if root.info.metric-id == 5 && root.info.valid && State.demo: Rectangle { width: 7px; height: 7px; border-radius: 4px; x: parent.width*0.60 - self.width/2; y: parent.height/2-self.height/2; background: State.hot; }
+    }
+}
+export component HomePage inherits Rectangle {
+    background: #101010;
+    ReferenceBackground { width: 100%; height: 100%; }
+    property <int> rows: State.count <= 3 ? 0 : State.count <= 5 ? 1 : State.count <= 7 ? 2 : 3;
+    property <length> dial-height: State.count >= 10 ? max(140px,min(162px,root.height - 327px)) : max(142px,min(196px,root.height*0.39));
+    property <length> card-height: max(39px,min(60px,(root.height - root.dial-height - 207px)/max(1,root.rows)));
+    VerticalLayout { padding: 5px; spacing: 4px;
+        SportHeader { }
+        scroll := Flickable { vertical-stretch: 1; content-height: stack.preferred-height;
+            stack := VerticalLayout { width: scroll.width; alignment: start; spacing: 4px;
+                if State.gauges.length >= 2: Rectangle { height: root.dial-height;
+                    ChromeGauge { x: 0px; width: (parent.width - 3px)/2; height: 100%; info: State.gauges[0]; }
+                    ChromeGauge { x: (parent.width + 3px)/2; width: (parent.width - 3px)/2; height: 100%; info: State.gauges[1]; }
+                }
+                if State.count >= 3 && State.gauges.length >= 3: PowerPanel { height: 47px; info: State.gauges[2]; }
+                for i in root.rows: Rectangle { height: root.card-height;
+                    MetricCard { x: 0px; y: 0px; width: State.count > 4+i*2 ? (parent.width - 5px)/2 : parent.width; height: 100%; info: State.gauges[3+i*2]; }
+                    if State.count > 4+i*2: MetricCard { x: (parent.width + 5px)/2; y: 0px; width: (parent.width - 5px)/2; height: 100%; info: State.gauges[4+i*2]; }
+                }
+                if State.count >= 10 && State.gauges.length >= 10: ForcePanel { height: 46px; info: State.gauges[9]; }
+            }
+        }
+        ReferenceNav { }
+    }
+}
+// Required font glyphs: ° – —

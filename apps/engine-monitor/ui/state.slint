@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-only
+export struct Gauge { label: string, short-name: string, metric-id: int, unit: string, readout: string, fraction: float, valid: bool, low: string, high: string }
+export global State {
+    out property <[string]> names: ["Boost pressure", "Horsepower", "Torque", "Coolant temp", "Oil temp", "G-Force", "DPF soot", "Fuel consumption", "Oil level", "AdBlue level", "12V battery"];
+    in-out property <[Gauge]> gauges;
+    in-out property <[int]> order;
+    in-out property <int> count: 10;
+    // Preserve the saved 0 = Performance red, 1 = Silver (Chrome Rings).
+    in-out property <int> style: 2;
+    in-out property <int> theme-from-car: -1;
+    in-out property <int> edit-slot: -1;
+    in-out property <int> settings-tab: 0;
+    in-out property <bool> demo: false;
+    in-out property <float> demo-boost: 1.42;
+    out property <int> active-style: style == 4 ? (theme-from-car >= 0 && theme-from-car <= 3 ? theme-from-car : 1) : style;
+    out property <color> accent: active-style == 0 ? #ff3948 : active-style == 2 ? #ffb949 : active-style == 3 ? #49a8ff : #c8dce8;
+    out property <color> hot: active-style == 0 ? #ffadb0 : active-style == 2 ? #fff0b7 : active-style == 3 ? #b8e4ff : #f3fbff;
+    out property <color> mid: active-style == 0 ? #a52331 : active-style == 2 ? #a86920 : active-style == 3 ? #205c9a : #7e9aaa;
+    out property <color> glow: active-style == 0 ? #4a1921 : active-style == 2 ? #51330e : active-style == 3 ? #182c49 : #2d404a;
+    out property <color> rim: active-style == 0 ? #723039 : active-style == 2 ? #956521 : active-style == 3 ? #365f86 : #627885;
+    callback choose-slot(int, int);
+    callback choose-count(int);
+    callback choose-style(int);
+    in-out property <bool> replay-active: false;
+    in-out property <int> replay-frame: 0;
+    in-out property <int> replay-total: 0;
+    in-out property <string> replay-label: "TEST RECORDING";
+    callback choose-replay(bool);
+    callback replay-step(int);
+    callback choose-demo(bool);
+    callback boost-changed();
+    callback reset();
+}
+
+// Font glyphs: ° – —

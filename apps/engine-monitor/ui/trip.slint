@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { State } from "state.slint";
+import { ReferenceBackground, ReferenceNav, SportHeader, SportPanel, SportButton } from "sport.slint";
+export component TripPage inherits Rectangle {
+    ReferenceBackground { width: 100%; height: 100%; }
+    VerticalLayout { padding: 5px; spacing: 7px;
+        SportHeader { title: "TRIP"; }
+        SportPanel { height: 88px;
+            VerticalLayout { padding: 12px; spacing: 5px;
+                Text { text: "TRIP RECORDING"; color: State.hot; font-size: 15px; font-weight: 700; font-italic: true; }
+                Text { text: "Live trip data is not connected."; color: #ffffff; font-size: 15px; wrap: word-wrap; }
+                Text { text: "Distance and trip fuel: N/A"; color: #dddddd; font-size: 12px; }
+            }
+        }
+        SportPanel { height: State.replay-active ? 154px : 112px;
+            VerticalLayout { padding: 10px; spacing: 6px;
+                Text { text: "OFFLINE RECORDING"; color: State.hot; font-size: 15px; font-weight: 700; font-italic: true; }
+                Text { text: State.replay-active ? State.replay-label + "  " + (State.replay-frame + 1) + "/" + State.replay-total : "Replay saved samples"; color: #ffffff; font-size: 13px; }
+                SportButton { label: State.replay-active ? "Stop replay" : "Recording replay"; selected: State.replay-active; clicked => { State.choose-replay(!State.replay-active); } }
+                if State.replay-active: HorizontalLayout { height: 35px; spacing: 5px;
+                    SportButton { label: "Previous sample"; height: 35px; clicked => { State.replay-step(-1); } }
+                    SportButton { label: "Next sample"; height: 35px; clicked => { State.replay-step(1); } }
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+        ReferenceNav { }
+    }
+}

@@ -1,0 +1,22 @@
+# Generated output and local/private files
+build/
+target/
+__pycache__/
+*.pyc
+*.log
+*.csv
+*.vbf
+*.VBF
+*.exe
+*.dll
+*.lib
+*.obj
+*.zip
+*.bin
+*.dump
+*.key
+*.pem
+.env*
+**/recordings/
+**/logs/
+**/backups/
