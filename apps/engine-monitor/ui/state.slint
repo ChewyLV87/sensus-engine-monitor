@@ -30,9 +30,17 @@ export global State {
     in-out property <bool> bt-busy: false;
     in-out property <string> bt-status: "Bluetooth support not checked";
     callback check-bt();
+    // One manually requested synthetic snapshot. Never a source for the live gauges.
+    in-out property <string> wifi-address: "";
+    in-out property <bool> wifi-busy: false;
+    in-out property <string> wifi-status: "Enter the phone IPv4 address.";
+    in-out property <[string]> wifi-values: ["N/A", "N/A", "N/A", "N/A", "N/A"];
+    callback wifi-edited();
+    callback wifi-test();
     callback choose-demo(bool);
     callback boost-changed();
     callback reset();
 }
 
 // Font glyphs: ° – —
+
