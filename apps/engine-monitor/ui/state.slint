@@ -27,6 +27,9 @@ export global State {
     in-out property <string> replay-label: "TEST RECORDING";
     callback choose-replay(bool);
     callback replay-step(int);
+    in-out property <bool> bt-busy: false;
+    in-out property <string> bt-status: "Bluetooth support not checked";
+    callback check-bt();
     callback choose-demo(bool);
     callback boost-changed();
     callback reset();
