@@ -18,7 +18,7 @@ include $(IHU_SDK)/sdk.mk
 .DELETE_ON_ERROR:
 # The IHU 3.0 has a Cortex-A9: no divide instruction, no fused multiply-add. A program for the 3.2's A15 crashes there.
 IHU_CFLAGS := $(subst cortex-a15,cortex-a9,$(subst vfpv4-d16,vfpv3-d16,$(IHU_CFLAGS)))
-OBJ     := $(addprefix build/,host.o log.o crash.o screen.o rt64.o start.o ihulib.o entry.o bt_probe.o) $(patsubst host/car/%.c,build/%.o,$(wildcard host/car/*.c))
+OBJ     := $(addprefix build/,host.o log.o crash.o screen.o rt64.o start.o ihulib.o entry.o bt_probe.o wifi_test_client.o wifi_test_snapshot.o) $(patsubst host/car/%.c,build/%.o,$(wildcard host/car/*.c))
 
 # the internet and the position: only with the folder host/net
 ifneq ($(wildcard host/net),)
@@ -41,6 +41,7 @@ pkg: $(EXE) app/qml/main.qml app.conf $(wildcard icons/*.png) LICENSE THIRD-PART
 	cp $(EXE) icons/*.png LICENSE THIRD-PARTY.md $(PKG)/
 	cp app/qml/main.qml $(PKG)/qml/
 	python3 $(ROOT)/tools/ihu-manifest.py app.conf $(PKG)
+build/wifi_test_client.o build/wifi_test_snapshot.o: host/wifi_test_client.h host/wifi_test_snapshot.h
 build/%.o: host/%.c host/host.h host/log.h Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@
 build/%.o: host/car/%.c host/car/car.h host/host.h host/log.h Makefile | build
@@ -84,3 +85,4 @@ VER ?= AA
 usb: pkg
 	mkdir -p dist && python3 $(ROOT)/tools/ihu-usb-pack.py $(PKG) dist/engine-monitor-$(VER).vbf --version $(VER)
 .PHONY: pkg run look test dist usb
+
