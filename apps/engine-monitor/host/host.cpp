@@ -363,6 +363,7 @@ extern "C" int ihu_main(void)
   else ihu_log(L"[host] main.qml did not load");
   shell->begin();
   ihu_log(L"[host] running");
+  log_news();
   int code = QGuiApplication::exec();
   shell->end();
   guard_clear();                                         /* the unit has closed the app, or it has closed itself: no failure */

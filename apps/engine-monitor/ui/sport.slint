@@ -26,9 +26,9 @@ export component SportHeader inherits Rectangle {
     in property <string> title: "ENGINE MONITOR";
     height: 34px;
     ReferenceFrame { kind: 2; width: 100%; height: 100%; }
-    Text { x: 31px; y: 1px; width: parent.width - 150px; height: parent.height - 2px; text: root.title; color: #f0f0f0; font-size: 17px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
-    Rectangle { x: parent.width - 110px; y: 14px; width: 7px; height: 7px; border-radius: 4px; background: State.demo || State.replay-active ? #ffc452 : #aaaaaa; }
-    Text { x: parent.width - 98px; y: 0px; width: 61px; height: 100%; text: State.demo ? "DEMO DATA" : State.replay-active ? "REPLAY" : "NO DATA"; color: #ffffff; font-size: 10px; font-weight: 600; vertical-alignment: center; }
+    Text { x: 31px; y: 1px; width: parent.width - 170px; height: parent.height - 2px; text: root.title; color: #f0f0f0; font-size: 17px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+    Rectangle { x: parent.width - 131px; y: 14px; width: 7px; height: 7px; border-radius: 4px; background: State.demo || State.replay-active ? #ffc452 : #aaaaaa; }
+    Text { x: parent.width - 119px; y: 0px; width: 82px; height: 100%; text: State.demo ? "DEMO DATA" : State.replay-active ? "REPLAY" : "NO DATA"; color: #ffffff; font-size: 13px; font-weight: 600; vertical-alignment: center; }
     Rectangle { x: parent.width - 36px; y: 0px; width: 35px; height: 34px;
         Image { source: @image-url("ref-assets/icon-gear.png"); width: 21px; height: 21px; }
         Tag { kind: "button"; name: "Quick settings"; }
