@@ -108,6 +108,15 @@ export component SettingsPage inherits Rectangle {
                         if State.replay-active: Text { text: State.replay-label + "  " + (State.replay-frame + 1) + "/" + State.replay-total + "  •  Offline only"; color: #dddddd; font-size: 11px; }
                     }
                 }
+                if State.settings-tab == 1: SportPanel {
+                    height: 146px;
+                    VerticalLayout { padding: 9px; spacing: 6px;
+                        Text { text: "VLINKER FD+"; color: State.hot; font-size: 15px; font-weight: 700; }
+                        SportButton { label: State.bt-busy ? "Checking Bluetooth" : "Check Bluetooth support"; clicked => { if !State.bt-busy { State.check-bt(); } } }
+                        Text { text: State.bt-status; color: #dddddd; font-size: 13px; wrap: word-wrap; }
+                        Text { text: "Support check only. No adapter connection."; color: #cfcfcf; font-size: 12px; wrap: word-wrap; }
+                    }
+                }
                 if State.settings-tab == 2 && State.edit-slot < 0: SportPanel {
                     height: 76px;
                     VerticalLayout { padding: 8px; spacing: 4px;
