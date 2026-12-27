@@ -11,6 +11,8 @@ mod prefs;
 mod diagnostics_recording;
 use prefs::Prefs;
 
+extern "C" { fn engine_bt_probe(detail: *mut i32) -> i32; }
+
 // Old Engine Monitor defaults; demonstration only, never inferred from the car.
 const METRICS: [(&str,&str,&str,f32,f32,f32,&str,&str);11] = [
  ("Boost pressure","bar","1.42",1.42,0.,4.,"0","4"), ("Horsepower","hp","186",186.,0.,400.,"0","400"),
@@ -63,6 +65,42 @@ impl shell::Hooks for AppHooks {
         ui.global::<State>().set_replay_label(diagnostics_recording::LABEL.into());
         refresh(ui,p,false);
         let state=ui.global::<State>();
+        let weak = ui.as_weak();
+        state.on_check_bt(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let state = ui.global::<State>();
+            if state.get_bt_busy() { return; }
+            state.set_bt_busy(true);
+            state.set_bt_status("Checking OS Bluetooth provider...".into());
+            let weak = ui.as_weak();
+            let task = unit::background(|_| {
+                let mut detail = 0i32;
+                let result = unsafe { engine_bt_probe(&mut detail) };
+                (result, detail)
+            }, move |news| {
+                if let unit::News::Done((result, detail)) = news {
+                    let msg: String = match result {
+                        1 => "RFCOMM socket available. Not connected.".into(),
+                        -1 => "Bluetooth network library unavailable.".into(),
+                        -2 => "Bluetooth API unavailable.".into(),
+                        -3 => format!("Bluetooth startup failed ({detail})."),
+                        -4 => format!("RFCOMM socket rejected ({detail})."),
+                        -5 => format!("Bluetooth cleanup failed ({detail})."),
+                        _ => "Bluetooth support unknown.".into(),
+                    };
+                    shell::log(&format!("[bluetooth] {msg}"));
+                    if let Some(ui) = weak.upgrade() {
+                        let state = ui.global::<State>();
+                        state.set_bt_busy(false);
+                        state.set_bt_status(msg.into());
+                    }
+                }
+            });
+            if task.is_none() {
+                state.set_bt_busy(false);
+                state.set_bt_status("Unable to start Bluetooth check.".into());
+            }
+        });
         let (weak, data)=(ui.as_weak(),prefs.clone());
         state.on_choose_slot(move |slot,metric| { if let Some(ui)=weak.upgrade() { let mut p=data.borrow_mut(); p.assign(slot,metric); save(*p); refresh(&ui,*p,ui.global::<State>().get_demo()); } });
         let (weak, data)=(ui.as_weak(),prefs.clone());
