@@ -20,3 +20,5 @@ __pycache__/
 **/recordings/
 **/logs/
 **/backups/
+
+!packages/0x000000E7-*.zip
