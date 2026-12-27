@@ -18,7 +18,7 @@ include $(IHU_SDK)/sdk.mk
 .DELETE_ON_ERROR:
 # The IHU 3.0 has a Cortex-A9: no divide instruction, no fused multiply-add. A program for the 3.2's A15 crashes there.
 IHU_CFLAGS := $(subst cortex-a15,cortex-a9,$(subst vfpv4-d16,vfpv3-d16,$(IHU_CFLAGS)))
-OBJ     := $(addprefix build/,host.o log.o crash.o screen.o rt64.o start.o ihulib.o entry.o) $(patsubst host/car/%.c,build/%.o,$(wildcard host/car/*.c))
+OBJ     := $(addprefix build/,host.o log.o crash.o screen.o rt64.o start.o ihulib.o entry.o bt_probe.o) $(patsubst host/car/%.c,build/%.o,$(wildcard host/car/*.c))
 
 # the internet and the position: only with the folder host/net
 ifneq ($(wildcard host/net),)
