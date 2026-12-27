@@ -9,6 +9,7 @@ mod shell;
 mod unit;
 mod prefs;
 mod diagnostics_recording;
+mod wifi;
 use prefs::Prefs;
 
 extern "C" { fn engine_bt_probe(detail: *mut i32) -> i32; }
@@ -64,6 +65,7 @@ impl shell::Hooks for AppHooks {
         ui.global::<State>().set_replay_total(diagnostics_recording::FRAMES.len() as i32);
         ui.global::<State>().set_replay_label(diagnostics_recording::LABEL.into());
         refresh(ui,p,false);
+        wifi::setup(ui);
         let state=ui.global::<State>();
         let weak = ui.as_weak();
         state.on_check_bt(move || {
@@ -134,3 +136,4 @@ impl shell::Hooks for AppHooks {
         state.on_reset(move || {if let Some(ui)=weak.upgrade() {let p=Prefs::default(); *prefs.borrow_mut()=p; save(p); ui.global::<State>().set_edit_slot(-1); ui.global::<State>().set_replay_active(false); ui.global::<State>().set_replay_frame(0); refresh(&ui,p,false); ui.global::<State>().set_demo_boost(1.42);}});
     }
 }
+
