@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { App, Tag } from "kit/kit.slint";
+import { App, Tag, Field } from "kit/kit.slint";
 import { State } from "state.slint";
 import { SportButton, SportHeader, SportPanel, ReferenceBackground, ReferenceNav } from "sport.slint";
 
@@ -45,6 +45,7 @@ export component SettingsPage inherits Rectangle {
             SportButton { label: "Theme"; selected: State.settings-tab == 0; clicked => { State.settings-tab = 0; State.edit-slot = -1; } }
             SportButton { label: "Data"; selected: State.settings-tab == 1; clicked => { State.settings-tab = 1; State.edit-slot = -1; } }
             SportButton { label: "Gauges"; selected: State.settings-tab == 2; clicked => { State.settings-tab = 2; State.edit-slot = -1; } }
+            SportButton { label: "Link"; selected: State.settings-tab == 3; clicked => { State.settings-tab = 3; State.edit-slot = -1; } }
         }
         // Independent scroll area keeps the title and navigation visible.
         scroll := Flickable {
@@ -117,6 +118,33 @@ export component SettingsPage inherits Rectangle {
                         Text { text: "Support check only. No adapter connection."; color: #cfcfcf; font-size: 12px; wrap: word-wrap; }
                     }
                 }
+                if State.settings-tab == 3: SportPanel {
+                    height: 172px;
+                    VerticalLayout {
+                        padding: 9px; spacing: 5px;
+                        Text { text: "IPHONE LINK TEST"; color: State.hot; font-size: 15px; font-weight: 700; }
+                        Field { name: "Phone IPv4"; placeholder: "Phone IPv4 (verify)"; digits: true;
+                            text <=> State.wifi-address;
+                            edited(t) => { State.wifi-edited(); }
+                        }
+                        HorizontalLayout { height: 40px; spacing: 5px;
+                            SportButton { label: "Hotspot example"; clicked => { if !State.wifi-busy { State.wifi-address = "172.20.10.1"; State.wifi-edited(); } } }
+                            SportButton { label: State.wifi-busy ? "Checking..." : "Test Wi-Fi link"; test-name: "Test Wi-Fi link"; selected: State.wifi-busy; clicked => { if !State.wifi-busy { State.wifi-test(); } } }
+                        }
+                        Text { text: State.wifi-status; color: #ffffff; font-size: 13px; wrap: word-wrap; }
+                    }
+                }
+                if State.settings-tab == 3: SportPanel {
+                    height: 168px;
+                    VerticalLayout { padding: 9px; spacing: 3px;
+                        Text { text: "TEST DATA ONLY"; color: State.hot; font-size: 14px; font-weight: 700; }
+                        for label[i] in ["Coolant temp", "Engine oil temp", "Gearbox oil temp", "12V battery", "Boost absolute"]: HorizontalLayout {
+                            height: 23px; spacing: 5px;
+                            Text { text: label; color: #dedede; font-size: 13px; horizontal-stretch: 1; vertical-alignment: center; }
+                            Text { text: State.wifi-values[i]; color: #ffffff; font-size: 15px; font-weight: 600; horizontal-alignment: right; vertical-alignment: center; }
+                        }
+                    }
+                }
                 if State.settings-tab == 2 && State.edit-slot < 0: SportPanel {
                     height: 76px;
                     VerticalLayout { padding: 8px; spacing: 4px;
@@ -143,3 +171,4 @@ export component SettingsPage inherits Rectangle {
     }
 }
 // Font glyphs: ° ✓ •
+
