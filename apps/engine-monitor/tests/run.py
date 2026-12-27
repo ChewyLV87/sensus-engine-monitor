@@ -48,6 +48,9 @@ SCENES = {
 }
 
 
+# An invalid destination is rejected on the GUI thread before any network API.
+# Real/simulated permission denials are not bypassed; transport is tested by host mocks.
+SCENES['wifi-ui'] = (['full', 'tap Settings', 'tap Link', 'expect IPHONE LINK TEST', 'tap Test Wi-Fi link', 'expect Enter a private IPv4 address.', 'expect TEST DATA ONLY', 'look', 'tap Back', 'expect NO DATA'],)
 SCENES['reference-trip'] = (['full', 'tap Trip', 'expect TRIP RECORDING', 'tap Live', 'expect NO DATA'],)
 
 # ---- what holds for every app; no need to change it ----
@@ -88,3 +91,4 @@ with ThreadPoolExecutor(5) as pool:
 for name, bad in results.items():
     print('PASS' if not bad else 'FAIL', name, *bad, sep='  ')
 sys.exit(int(any(results.values())))
+
