@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.2.2-beta",
-      "versionCode": 4,
-      "summary": "Experimental iPhone Wi-Fi link. Simulator 15/15 PASS.",
+      "version": "0.2.5-beta",
+      "versionCode": 7,
+      "summary": "Parked test. IHU status and external OBD link. Requires a separate bridge for live readings. Hardware unverified.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.2.2-beta.zip",
-      "size": 2638004,
-      "sha256": "2bceb0e12d7444c3f543079edd52c7e1cef5b190bce7ad87991017dd86443d2c",
+      "url": "packages/0x000000E7-0.2.5-beta.zip",
+      "size": 2819920,
+      "sha256": "a152db3470920d6d73f454271356a0315f90d963e9879571d26d9ab94ac3db0f",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.2.2-beta",
+          "versionCode": 4,
+          "url": "packages/0x000000E7-0.2.2-beta.zip",
+          "size": 2638004,
+          "sha256": "2bceb0e12d7444c3f543079edd52c7e1cef5b190bce7ad87991017dd86443d2c",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.2.1-beta.1",
           "versionCode": 3,
