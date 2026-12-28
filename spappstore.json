@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.2.1-beta.1",
-      "versionCode": 3,
-      "summary": "Experimental Bluetooth support check",
+      "version": "0.2.2-beta",
+      "versionCode": 4,
+      "summary": "Experimental iPhone Wi-Fi link. Simulator 15/15 PASS.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.2.1-beta.1.zip",
-      "size": 2468858,
-      "sha256": "8495f91b5905691c2b2bf81580b8afa54f0ee7b49ffdb8a2f85f6bf500de5df5",
+      "url": "packages/0x000000E7-0.2.2-beta.zip",
+      "size": 2638004,
+      "sha256": "2bceb0e12d7444c3f543079edd52c7e1cef5b190bce7ad87991017dd86443d2c",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.2.1-beta.1",
+          "versionCode": 3,
+          "url": "packages/0x000000E7-0.2.1-beta.1.zip",
+          "size": 2468858,
+          "sha256": "8495f91b5905691c2b2bf81580b8afa54f0ee7b49ffdb8a2f85f6bf500de5df5",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.2.0-beta",
           "versionCode": 2,
