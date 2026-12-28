@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Tag, App } from "kit/kit.slint";
 import { State } from "state.slint";
-export component ReferenceBackground inherits Image { source: State.active-style == 0 ? @image-url("ref-assets/background-red.png") : State.active-style == 2 ? @image-url("ref-assets/background-gold.png") : State.active-style == 3 ? @image-url("ref-assets/background-blue.png") : @image-url("ref-assets/background-silver.png"); image-fit: fill; }
+export component ReferenceBackground inherits Image { source: State.active-style == 0 ? @image-url("hd-assets/background-red.png") : State.active-style == 2 ? @image-url("hd-assets/background-gold.png") : State.active-style == 3 ? @image-url("hd-assets/background-blue.png") : @image-url("hd-assets/background-silver.png"); image-fit: fill; image-rendering: smooth; }
 export component ReferenceFrame inherits Image {
     in property <int> kind: 0; // 0 wide; 1 card; 2 header; 3 selected navigation; 4 idle navigation
-    source: root.kind == 1 ? (State.active-style == 0 ? @image-url("ref-assets/card-red.png") : State.active-style == 2 ? @image-url("ref-assets/card-gold.png") : State.active-style == 3 ? @image-url("ref-assets/card-blue.png") : @image-url("ref-assets/card-silver.png")) : root.kind == 2 ? (State.active-style == 0 ? @image-url("ref-assets/header-red.png") : State.active-style == 2 ? @image-url("ref-assets/header-gold.png") : State.active-style == 3 ? @image-url("ref-assets/header-blue.png") : @image-url("ref-assets/header-silver.png")) : root.kind == 3 ? (State.active-style == 0 ? @image-url("ref-assets/nav-on-red.png") : State.active-style == 2 ? @image-url("ref-assets/nav-on-gold.png") : State.active-style == 3 ? @image-url("ref-assets/nav-on-blue.png") : @image-url("ref-assets/nav-on-silver.png")) : root.kind == 4 ? (State.active-style == 0 ? @image-url("ref-assets/nav-off-red.png") : State.active-style == 2 ? @image-url("ref-assets/nav-off-gold.png") : State.active-style == 3 ? @image-url("ref-assets/nav-off-blue.png") : @image-url("ref-assets/nav-off-silver.png")) : (State.active-style == 0 ? @image-url("ref-assets/wide-red.png") : State.active-style == 2 ? @image-url("ref-assets/wide-gold.png") : State.active-style == 3 ? @image-url("ref-assets/wide-blue.png") : @image-url("ref-assets/wide-silver.png"));
-    image-fit: fill;
+    source: root.kind == 1 ? (State.active-style == 0 ? @image-url("hd-assets/card-red.png") : State.active-style == 2 ? @image-url("hd-assets/card-gold.png") : State.active-style == 3 ? @image-url("hd-assets/card-blue.png") : @image-url("hd-assets/card-silver.png")) : root.kind == 2 ? (State.active-style == 0 ? @image-url("hd-assets/header-red.png") : State.active-style == 2 ? @image-url("hd-assets/header-gold.png") : State.active-style == 3 ? @image-url("hd-assets/header-blue.png") : @image-url("hd-assets/header-silver.png")) : root.kind == 3 ? (State.active-style == 0 ? @image-url("hd-assets/nav-on-red.png") : State.active-style == 2 ? @image-url("hd-assets/nav-on-gold.png") : State.active-style == 3 ? @image-url("hd-assets/nav-on-blue.png") : @image-url("hd-assets/nav-on-silver.png")) : root.kind == 4 ? (State.active-style == 0 ? @image-url("hd-assets/nav-off-red.png") : State.active-style == 2 ? @image-url("hd-assets/nav-off-gold.png") : State.active-style == 3 ? @image-url("hd-assets/nav-off-blue.png") : @image-url("hd-assets/nav-off-silver.png")) : (State.active-style == 0 ? @image-url("hd-assets/wide-red.png") : State.active-style == 2 ? @image-url("hd-assets/wide-gold.png") : State.active-style == 3 ? @image-url("hd-assets/wide-blue.png") : @image-url("hd-assets/wide-silver.png"));
+    image-fit: fill; image-rendering: smooth;
 }
 export component SportPanel inherits Rectangle {
-    ReferenceFrame { width: 100%; height: 100%; }
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: State.rim;
+    background: @linear-gradient(180deg, #292b2d 0%, #17181a 30%, #111214 78%, #1c1d1f 100%);
     @children
 }
 export component SportButton inherits Rectangle {
@@ -17,7 +20,10 @@ export component SportButton inherits Rectangle {
     in property <bool> selected: false;
     callback clicked();
     height: 40px; min-width: 35px; horizontal-stretch: 1;
-    ReferenceFrame { kind: root.selected ? 3 : 4; width: 100%; height: 100%; }
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: root.selected ? State.accent : #67696c;
+    background: root.selected ? @linear-gradient(180deg, #26282b 0%, #17181a 36%, State.glow 84%, State.mid 100%) : @linear-gradient(180deg, #303235 0%, #1a1b1d 40%, #111214 100%);
     Text { x: 8px; width: parent.width - 16px; height: 100%; text: root.label; font-size: 13px; font-weight: 700; font-italic: true; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
     Tag { kind: "button"; name: root.test-name; on: root.selected; }
     TouchArea { clicked => { root.clicked(); } }
@@ -30,7 +36,7 @@ export component SportHeader inherits Rectangle {
     Rectangle { x: parent.width - 131px; y: 14px; width: 7px; height: 7px; border-radius: 4px; background: State.demo || State.replay-active ? #ffc452 : #aaaaaa; }
     Text { x: parent.width - 119px; y: 0px; width: 82px; height: 100%; text: State.demo ? "DEMO DATA" : State.replay-active ? "REPLAY" : "NO DATA"; color: #ffffff; font-size: 13px; font-weight: 600; vertical-alignment: center; }
     Rectangle { x: parent.width - 36px; y: 0px; width: 35px; height: 34px;
-        Image { source: @image-url("ref-assets/icon-gear.png"); width: 21px; height: 21px; }
+        Image { source: @image-url("hd-assets/icon-gear.png"); width: 21px; height: 21px; }
         Tag { kind: "button"; name: "Quick settings"; }
         TouchArea { clicked => { State.settings-tab = 0; State.edit-slot = -1; App.page = 1; } }
     }
@@ -50,7 +56,7 @@ component NavButton inherits Rectangle {
 }
 export component ReferenceNav inherits HorizontalLayout {
     height: 42px; spacing: 3px;
-    NavButton { label: "LIVE"; tag-name: App.page == 1 ? "Back" : "Live"; glyph: @image-url("ref-assets/icon-power.png"); selected: App.page == 0; clicked => { if App.page == 1 && State.edit-slot >= 0 { State.edit-slot = -1; } else { App.page = 0; } } }
-    NavButton { label: "TRIP"; tag-name: "Trip"; glyph: @image-url("ref-assets/icon-road.png"); selected: App.page == 2; clicked => { State.edit-slot = -1; App.page = 2; } }
-    NavButton { label: "SETTINGS"; tag-name: "Settings"; glyph: @image-url("ref-assets/icon-gear.png"); selected: App.page == 1; clicked => { State.settings-tab = 0; State.edit-slot = -1; App.page = 1; } }
+    NavButton { label: "LIVE"; tag-name: App.page == 1 ? "Back" : "Live"; glyph: @image-url("hd-assets/icon-power.png"); selected: App.page == 0; clicked => { if App.page == 1 && State.edit-slot >= 0 { State.edit-slot = -1; } else { App.page = 0; } } }
+    NavButton { label: "TRIP"; tag-name: "Trip"; glyph: @image-url("hd-assets/icon-road.png"); selected: App.page == 2; clicked => { State.edit-slot = -1; App.page = 2; } }
+    NavButton { label: "SETTINGS"; tag-name: "Settings"; glyph: @image-url("hd-assets/icon-gear.png"); selected: App.page == 1; clicked => { State.settings-tab = 0; State.edit-slot = -1; App.page = 1; } }
 }

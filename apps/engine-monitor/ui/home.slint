@@ -15,7 +15,7 @@ component Arc inherits Path {
 component ChromeGauge inherits Rectangle {
     in property <Gauge> info;
     face := Rectangle { width: min(parent.width - 4px, parent.height - 2px); height: self.width;
-        Image { source: @image-url("ref-assets/chrome-dial.png"); width: 100%; height: 100%; }
+        Image { image-rendering: smooth; source: @image-url("hd-assets/chrome-dial.png"); width: 100%; height: 100%; }
         Arc { width: 100%; height: 100%; ink: #2b2b2b; line: 2px; }
         if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.glow; line: 10px; end: root.info.fraction; }
         if root.info.valid && root.info.fraction > 0: Arc { width: 100%; height: 100%; ink: State.mid; line: 7px; end: root.info.fraction; }
@@ -34,8 +34,9 @@ component ChromeGauge inherits Rectangle {
     }
 }
 component MetricIcon inherits Image {
+    image-rendering: smooth;
     in property <int> metric-id;
-    source: root.metric-id == 0 ? @image-url("ref-assets/icon-boost.png") : root.metric-id == 1 ? @image-url("ref-assets/icon-power.png") : root.metric-id == 2 ? @image-url("ref-assets/icon-torque.png") : root.metric-id == 3 ? @image-url("ref-assets/icon-coolant.png") : root.metric-id == 4 ? @image-url("ref-assets/icon-oil.png") : root.metric-id == 5 ? @image-url("ref-assets/icon-gforce.png") : root.metric-id == 6 ? @image-url("ref-assets/icon-dpf.png") : root.metric-id == 7 ? @image-url("ref-assets/icon-fuel.png") : root.metric-id == 8 ? @image-url("ref-assets/icon-drop.png") : root.metric-id == 9 ? @image-url("ref-assets/icon-adblue.png") : @image-url("ref-assets/icon-battery.png");
+    source: root.metric-id == 0 ? @image-url("hd-assets/icon-boost.png") : root.metric-id == 1 ? @image-url("hd-assets/icon-power.png") : root.metric-id == 2 ? @image-url("hd-assets/icon-torque.png") : root.metric-id == 3 ? @image-url("hd-assets/icon-coolant.png") : root.metric-id == 4 ? @image-url("hd-assets/icon-oil.png") : root.metric-id == 5 ? @image-url("hd-assets/icon-gforce.png") : root.metric-id == 6 ? @image-url("hd-assets/icon-dpf.png") : root.metric-id == 7 ? @image-url("hd-assets/icon-fuel.png") : root.metric-id == 8 ? @image-url("hd-assets/icon-drop.png") : root.metric-id == 9 ? @image-url("hd-assets/icon-adblue.png") : @image-url("hd-assets/icon-battery.png");
     colorize: State.accent;
 }
 component MetricCard inherits Rectangle {
@@ -71,7 +72,7 @@ component ForcePanel inherits Rectangle {
     Text { x: 24px; y: 0px; width: parent.width * 0.33 - 24px; height: 100%; text: root.info.short-name; color: #ffffff; font-size: 16px; font-weight: 700; font-italic: true; vertical-alignment: center; overflow: elide; }
     Text { x: parent.width * 0.34; y: 0px; width: parent.width * 0.44; height: 100%; text: root.info.readout + " " + root.info.unit; color: #ffffff; font-size: 25px; font-weight: 700; font-italic: true; vertical-alignment: center; overflow: elide; }
     Rectangle { x: parent.width - self.width - 9px; width: parent.height - 2px; height: self.width;
-        Image { source: @image-url("ref-assets/icon-gforce.png"); colorize: State.accent; width: 100%; height: 100%; }
+        Image { source: @image-url("hd-assets/icon-gforce.png"); colorize: State.accent; width: 100%; height: 100%; }
         // A sample dot in demo only; no direction inferred from a scalar reading.
         if root.info.metric-id == 5 && root.info.valid && State.demo: Rectangle { width: 7px; height: 7px; border-radius: 4px; x: parent.width*0.60 - self.width/2; y: parent.height/2-self.height/2; background: State.hot; }
     }
