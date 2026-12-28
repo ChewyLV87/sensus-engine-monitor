@@ -19,7 +19,7 @@ extern "C" {
     fn engine_wifi_test_fetch(ip: *const u8, out: *mut Snapshot, detail: *mut i32) -> i32;
 }
 
-fn private_ipv4(text: &str) -> Option<[u8; 4]> {
+pub(super) fn private_ipv4(text: &str) -> Option<[u8; 4]> {
     if text.len() > 15 { return None; }
     let mut parts = text.split('.');
     let mut ip = [0u8; 4];
@@ -74,6 +74,7 @@ pub fn setup(ui: &Main) {
     state.on_wifi_edited(move || {
         edited.set(edited.get().wrapping_add(1));
         if let Some(ui) = weak.upgrade() {
+            ui.global::<State>().invoke_live_stop();
             readings(&ui, &Snapshot::default());
             let state = ui.global::<State>();
             if !state.get_wifi_busy() {
@@ -85,7 +86,7 @@ pub fn setup(ui: &Main) {
     state.on_wifi_test(move || {
         let Some(ui) = weak.upgrade() else { return };
         let state = ui.global::<State>();
-        if state.get_wifi_busy() { return; }
+        if state.get_wifi_busy() || state.get_live_busy() || state.get_live_enabled() { return; }
         readings(&ui, &Snapshot::default());
         let Some(ip) = private_ipv4(state.get_wifi_address().as_str()) else {
             state.set_wifi_status("Enter a private IPv4 address.".into());
@@ -124,3 +125,4 @@ pub fn setup(ui: &Main) {
         }
     });
 }
+

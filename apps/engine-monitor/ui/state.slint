@@ -35,6 +35,16 @@ export global State {
     in-out property <bool> wifi-busy: false;
     in-out property <string> wifi-status: "Enter the phone IPv4 address.";
     in-out property <[string]> wifi-values: ["N/A", "N/A", "N/A", "N/A", "N/A"];
+    in-out property <bool> live-enabled: false;
+    in-out property <bool> live-busy: false;
+    in-out property <int> live-present: 0;
+    in-out property <[float]> live-values: [0,0,0,0,0,0,0,0,0,0,0];
+    in-out property <string> live-key: "";
+    in-out property <string> live-status: "Enter phone pairing code.";
+    callback live-start();
+    callback live-stop();
+    callback live-poll();
+    callback live-changed();
     callback wifi-edited();
     callback wifi-test();
     callback choose-demo(bool);
@@ -43,4 +53,5 @@ export global State {
 }
 
 // Font glyphs: ° – —
+
 

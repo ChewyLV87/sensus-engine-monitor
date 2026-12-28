@@ -5,12 +5,17 @@
 #include <wchar.h>
 #include "ihu/ihu.h"
 #include "wifi_test_client.h"
+#include "live_protocol.h"
 
 struct ce_addr { unsigned short family; unsigned char port[2], ip[4], zero[8]; };
 struct ce_fdset { unsigned count; unsigned sockets[64]; };
 struct ce_timeval { int seconds,microseconds; };
 static const char body[]="EMLINK/1 TEST\ncoolant_c10=720\noil_c10=615\ngearbox_c10=540\nbattery_mv=12400\nboost_abs_mbar=1030\n";
-static const char request[]="GET /engine-monitor/test HTTP/1.0\r\nConnection: close\r\n\r\n";
+static const char test_request[]="GET /engine-monitor/test HTTP/1.0\r\nConnection: close\r\n\r\n";
+static char live_request[256];
+static const char *request=test_request;
+static unsigned request_len;
+static int rng_missing;
 static unsigned time_ms, loads, frees, starts, cleans, socks, closes, connect_calls, sends, recvs, sent, offset, response_len;
 static int mode, error;
 static char response[900];
@@ -47,10 +52,10 @@ static int stub_send(unsigned s,const char *p,int n,int flags) {
     if(mode==SEND_FAIL){error=10054;return -1;}
     if(mode==SEND_TIMEOUT || sends==1){error=10035;return -1;}
     if(n>11)n=11;
-    assert(sent+(unsigned)n<=sizeof(request)-1&&memcmp(p,request+sent,(unsigned)n)==0); sent+=(unsigned)n;return n;
+    assert(sent+(unsigned)n<=request_len&&memcmp(p,request+sent,(unsigned)n)==0); sent+=(unsigned)n;return n;
 }
 static int stub_recv(unsigned s,char *p,int n,int flags) {
-    assert(s==7&&flags==0&&n>0&&sent==sizeof(request)-1);recvs++;
+    assert(s==7&&flags==0&&n>0&&sent==request_len);recvs++;
     if(mode==RECV_FAIL){error=10054;return -1;}
     if(mode==RECV_TIMEOUT||recvs==1){error=10035;return -1;}
     if(offset==response_len)return 0;
@@ -60,8 +65,12 @@ static int stub_recv(unsigned s,char *p,int n,int flags) {
 }
 static int stub_close(unsigned s){assert(s==7);closes++;error=10022;return mode==CLOSE_FAIL?-1:0;}
 static int stub_error(void){return error;}
-HANDLE LoadLibraryW(const wchar_t *name){assert(wcscmp(name,L"ws2.dll")==0);loads++;return mode==NO_LIBRARY?NULL:(HANDLE)1;}
-void *GetProcAddressW(HANDLE h,const wchar_t *name){assert(h==(HANDLE)1);
+static int stub_random(unsigned n,unsigned char *p){assert(n==16);for(unsigned i=0;i<n;i++)p[i]=(unsigned char)i;return 1;}
+HANDLE LoadLibraryW(const wchar_t *name){
+    if(!wcscmp(name,L"coredll.dll"))return (HANDLE)2;
+    assert(wcscmp(name,L"ws2.dll")==0);loads++;return mode==NO_LIBRARY?NULL:(HANDLE)1;
+}
+void *GetProcAddressW(HANDLE h,const wchar_t *name){if(h==(HANDLE)2){assert(!wcscmp(name,L"CeGenRandom"));return rng_missing?NULL:stub_random;}assert(h==(HANDLE)1);
     if(mode==NO_API && !wcscmp(name,L"recv"))return NULL;
 #define MAP(n,f) if(!wcscmp(name,L##n))return f
     MAP("WSAStartup",stub_start); MAP("WSACleanup",stub_cleanup); MAP("socket",stub_socket);
@@ -71,10 +80,11 @@ void *GetProcAddressW(HANDLE h,const wchar_t *name){assert(h==(HANDLE)1);
 #undef MAP
     assert(0);return NULL;
 }
-int FreeLibrary(HANDLE h){assert(h==(HANDLE)1);frees++;return mode!=FREE_FAIL;}
+int FreeLibrary(HANDLE h){if(h==(HANDLE)2)return 1;assert(h==(HANDLE)1);frees++;return mode!=FREE_FAIL;}
 unsigned GetTickCount(void){return time_ms;}
 void Sleep(unsigned ms){assert(ms==25);time_ms+=ms;}
 static void reset(int scenario) {
+    request=test_request;request_len=sizeof(test_request)-1;rng_missing=0;
     mode=scenario; error=0;time_ms=loads=frees=starts=cleans=socks=closes=connect_calls=sends=recvs=sent=offset=0;
     if (mode==CLOCK_WRAP) time_ms=(unsigned)-15;
     char payload[200]; strcpy(payload,body);
@@ -114,5 +124,25 @@ int main(void){
         } else assert(sample.present==0&&sample.coolant_c10==0&&sample.oil_c10==0&&sample.gearbox_c10==0&&sample.battery_mv==0&&sample.boost_abs_mbar==0);
     }
     printf("PASS: native Wi-Fi receiver mock cases %zu/%zu\n",sizeof cases/sizeof cases[0],sizeof cases/sizeof cases[0]);
+    /* Read-only live request with a deterministic mock OS random nonce.
+       The C MAC itself is independently checked against Python hmac. */
+    const char key[]="123456789012345678901234",nonce[]="000102030405060708090a0b0c0d0e0f";
+    const char payload[]="EMLINK/2 LIVE\nnonce=000102030405060708090a0b0c0d0e0f\nboost=1420\npower=186000\ntorque=412000\ncoolant=92000\noil=98000\ngforce=NA\nsoot=NA\nfuel=7400\noillevel=NA\nadblue=NA\nsupply=12500\n";
+    for(unsigned i=0;i<5;i++){
+        struct engine_live_snapshot snap={{1},0xffffffff};int detail=-99;char mac[65],signed_req[38],packet[512];
+        reset(OK);if(i==2)rng_missing=1;
+        snprintf(signed_req,sizeof signed_req,"GET\n%s\n",nonce);
+        engine_live_mac(key,signed_req,37,mac);mac[64]=0;
+        request_len=(unsigned)snprintf(live_request,sizeof live_request,"GET /engine-monitor/live?nonce=%s&mac=%s HTTP/1.0\r\nConnection: close\r\n\r\n",nonce,mac);request=live_request;
+        engine_live_mac(key,payload,sizeof(payload)-1,mac);mac[64]=0;if(i==1)mac[0]=mac[0]=='0'?'1':'0';
+        unsigned len=(unsigned)snprintf(packet,sizeof packet,"%smac=%s\n",payload,mac);
+        response_len=(unsigned)snprintf(response,sizeof response,"HTTP/1.0 200 OK\r\nContent-Length: %u\r\nConnection: close\r\n\r\n%s",len,packet);
+        if(i==3)mode=DENIED;
+        int got=engine_live_fetch(expected_ip,i==4?"short":key,&snap,&detail);
+        if(i==0){assert(got==1&&snap.milli[0]==1420&&snap.milli[3]==92000&&snap.present==1183);}
+        else {assert(got==(i==1?-9:i==2?-11:i==3?-6:-1));assert(snap.present==0);}
+    }
+    puts("PASS: native authenticated live fetch cases 5/5");
     return 0;
 }
+

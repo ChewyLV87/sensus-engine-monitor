@@ -1,0 +1,25 @@
+name: Engine Monitor iOS source check
+on:
+  push:
+    branches: [vlinker-dev]
+    paths: ['companion/ios/**', '.github/workflows/engine-link-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test decoder (standard OBD fixtures)
+        working-directory: companion/ios
+        run: |
+          swiftc Sources/OBDTelemetry.swift Tests/TelemetryTests.swift -o /tmp/em-link-test
+          /tmp/em-link-test
+      - name: Compile the iOS app (unsigned, not installable)
+        working-directory: companion/ios
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -project EngineMonitorLink.xcodeproj -scheme EngineMonitorLink -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build

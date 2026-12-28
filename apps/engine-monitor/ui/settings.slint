@@ -45,7 +45,7 @@ export component SettingsPage inherits Rectangle {
             SportButton { label: "Theme"; selected: State.settings-tab == 0; clicked => { State.settings-tab = 0; State.edit-slot = -1; } }
             SportButton { label: "Data"; selected: State.settings-tab == 1; clicked => { State.settings-tab = 1; State.edit-slot = -1; } }
             SportButton { label: "Gauges"; selected: State.settings-tab == 2; clicked => { State.settings-tab = 2; State.edit-slot = -1; } }
-            SportButton { label: "Link"; selected: State.settings-tab == 3; clicked => { State.settings-tab = 3; State.edit-slot = -1; } }
+            SportButton { label: "Link"; selected: State.settings-tab == 3 || State.settings-tab == 4; clicked => { State.settings-tab = 3; State.edit-slot = -1; } }
         }
         // Independent scroll area keeps the title and navigation visible.
         scroll := Flickable {
@@ -91,12 +91,13 @@ export component SettingsPage inherits Rectangle {
                     }
                 }
                 if State.settings-tab == 1: SportPanel {
-                    height: State.demo || State.replay-active ? 238px : 172px;
+                    height: State.demo || State.replay-active ? 282px : 216px;
                     VerticalLayout { padding: 9px; spacing: 6px;
                         Text { text: "DATA SOURCE"; color: State.hot; font-size: 13px; font-weight: 700; }
-                        SportButton { label: "No vehicle data"; selected: !State.demo && !State.replay-active; clicked => { State.choose-replay(false); State.choose-demo(false); } }
+                        SportButton { label: "No vehicle data"; selected: !State.demo && !State.replay-active && !State.live-enabled; clicked => { State.live-stop(); State.choose-replay(false); State.choose-demo(false); } }
                         SportButton { label: "Demo readings"; selected: State.demo; clicked => { State.choose-demo(true); } }
                         SportButton { label: "Recording replay"; selected: State.replay-active; clicked => { State.choose-replay(true); } }
+                        SportButton { label: "iPhone live link"; selected: State.live-enabled; clicked => { State.settings-tab = 4; } }
                         if State.demo: HorizontalLayout { height: 40px; spacing: 5px;
                             SportButton { label: "Boost -"; clicked => { State.demo-boost = max(0,State.demo-boost - 0.2); State.boost-changed(); } }
                             SportButton { label: "Boost +"; clicked => { State.demo-boost = min(4,State.demo-boost + 0.2); State.boost-changed(); } }
@@ -145,6 +146,19 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
                 }
+                if State.settings-tab == 4: SportPanel {
+                    height: State.live-enabled ? 170px : 342px;
+                    VerticalLayout { padding: 9px; spacing: 6px;
+                        Text { text: "LIVE PHONE LINK"; color: State.hot; font-size: 15px; font-weight: 700; }
+                        if !State.live-enabled: Field { name: "Live phone IPv4"; placeholder: "Phone IPv4 (verify)"; digits: true; text <=> State.wifi-address; edited(t) => { State.wifi-edited(); } }
+                        if !State.live-enabled: SportButton { label: "Hotspot example"; clicked => { State.wifi-address = "172.20.10.1"; State.wifi-edited(); } }
+                        if !State.live-enabled: Field { name: "Pairing code"; placeholder: "24 digits from phone"; digits: true; secret: true; text <=> State.live-key; }
+                        SportButton { label: State.live-enabled ? "Stop live link" : "Start live link"; test-name: "Live link"; selected: State.live-enabled; clicked => { if State.live-enabled { State.live-stop(); } else { State.live-start(); } } }
+                        Text { text: State.live-status; color: #ffffff; font-size: 13px; wrap: word-wrap; }
+                        Text { text: "Read only. Missing readings show N/A."; color: #dddddd; font-size: 12px; wrap: word-wrap; }
+                        SportButton { label: "Wi-Fi link test"; clicked => { State.settings-tab = 3; } }
+                    }
+                }
                 if State.settings-tab == 2 && State.edit-slot < 0: SportPanel {
                     height: 76px;
                     VerticalLayout { padding: 8px; spacing: 4px;
@@ -171,4 +185,5 @@ export component SettingsPage inherits Rectangle {
     }
 }
 // Font glyphs: ° ✓ •
+
 

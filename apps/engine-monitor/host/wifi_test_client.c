@@ -4,12 +4,13 @@
  * no DNS, scanning, forwarding, or recurring connections. */
 #include <ihu/ihu.h>
 #include "wifi_test_client.h"
+#include "live_protocol.h"
 
 #define WSA_WOULD_BLOCK 10035
 #define WSA_TIMEOUT 10060
 #define INVALID_SOCKET ((unsigned)-1)
 #define LIMIT_MS 4000u
-#define RESPONSE_LIMIT 640u
+#define RESPONSE_LIMIT 1024u
 /* 32-bit Windows socket ABI (not POSIX). */
 struct ce_addr { unsigned short family; unsigned char port[2], ip[4], zero[8]; };
 struct ce_fdset { unsigned count; unsigned sockets[64]; };
@@ -72,7 +73,8 @@ static const char *crlf(const char *p, const char *end) {
 }
 /* Only accept a bounded HTTP 200 response with a single Content-Length, no
  * transfer encoding and no extra bytes. The message body must be TEST. */
-static int parse_response(const char *buf, unsigned size, struct engine_wifi_test_snapshot *out) {
+typedef int (*body_parser)(const char *, unsigned, void *);
+static int parse_response(const char *buf, unsigned size, body_parser parse, void *out, unsigned max_body) {
     const char *end=buf+size, *p=buf, *line=crlf(p,end);
     unsigned length=0, seen=0;
     if (!line || (!str_eq_ci(p,(unsigned)(line-p),"http/1.0 200 ok") &&
@@ -97,22 +99,21 @@ static int parse_response(const char *buf, unsigned size, struct engine_wifi_tes
                 length=length*10u+(unsigned)(*v-'0'); ++v;
             }
             while (v<line && *v==' ') ++v;
-            if (!digits||v!=line||!length||length>160) return 0;
+            if (!digits||v!=line||!length||length>max_body) return 0;
         }
         p=line+2;
     }
-    return seen==1 && (unsigned)(end-p)==length && engine_wifi_test_parse(p,length,out);
+    return seen==1 && (unsigned)(end-p)==length && parse(p,length,out);
 }
 
-static int exchange(struct ws *w, unsigned s, unsigned start, struct engine_wifi_test_snapshot *out, int *detail) {
-    static const char req[]="GET /engine-monitor/test HTTP/1.0\r\nConnection: close\r\n\r\n";
+static int exchange(struct ws *w, unsigned s, unsigned start, const char *req, unsigned req_len, body_parser parse, void *out, unsigned max_body, int *detail) {
     unsigned sent=0, got=0;
     char response[RESPONSE_LIMIT];
-    while (sent<sizeof(req)-1) {
+    while (sent<req_len) {
         int n;
         if (!remaining(start)) return timeout(detail);
-        n=w->send(s,req+sent,(int)(sizeof(req)-1-sent),0);
-        if (n>0 && (unsigned)n<=sizeof(req)-1-sent) sent+=(unsigned)n;
+        n=w->send(s,req+sent,(int)(req_len-sent),0);
+        if (n>0 && (unsigned)n<=req_len-sent) sent+=(unsigned)n;
         else if (n==-1 && w->error()==WSA_WOULD_BLOCK) Sleep(25);
         else return fail(w,detail,-8);
     }
@@ -126,11 +127,10 @@ static int exchange(struct ws *w, unsigned s, unsigned start, struct engine_wifi
         else if (n==-1 && w->error()==WSA_WOULD_BLOCK) Sleep(25);
         else return fail(w,detail,-8);
     }
-    return parse_response(response,got,out) ? 1 : -9;
+    return parse_response(response,got,parse,out,max_body) ? 1 : -9;
 }
 
-int engine_wifi_test_fetch(const unsigned char ip[4], struct engine_wifi_test_snapshot *out, int *detail) {
-    struct engine_wifi_test_snapshot zero={0,0,0,0,0,0};
+static int fetch(const unsigned char ip[4], const char *req, unsigned req_len, body_parser parse, void *out, unsigned max_body, int *detail) {
     struct ws w;
     HANDLE lib;
     int result=-3, started=0;
@@ -138,7 +138,7 @@ int engine_wifi_test_fetch(const unsigned char ip[4], struct engine_wifi_test_sn
     union { unsigned long long align; unsigned char bytes[512]; } wsa;
     struct ce_addr a={2,{0x49,0x4d},{0,0,0,0},{0}}; /* 18765 */
     if (!out || !detail) return -1;
-    *out=zero; *detail=0;
+    *detail=0;
     if (!private_ip(ip)) return -1;
     for (unsigned i=0;i<4;i++) a.ip[i]=ip[i];
     lib=LoadLibraryW(L"ws2.dll"); if (!lib) return -2;
@@ -157,11 +157,58 @@ int engine_wifi_test_fetch(const unsigned char ip[4], struct engine_wifi_test_sn
     if (s==INVALID_SOCKET) { result=fail(&w,detail,-5); goto done; }
     if (w.ioctl(s,(int)0x8004667e,&nonblocking) != 0) { result=fail(&w,detail,-5); goto done; }
     result=connected(&w,s,&a,start,detail);
-    if (result==1) result=exchange(&w,s,start,out,detail);
+    if (result==1) result=exchange(&w,s,start,req,req_len,parse,out,max_body,detail);
 done:
     if (s!=INVALID_SOCKET && w.close(s)!=0 && result==1) result=fail(&w,detail,-10);
     if (started && w.cleanup()!=0 && result==1) result=fail(&w,detail,-10);
     if (!FreeLibrary(lib) && result==1) result=-10;
-    if (result!=1) *out=zero;
+    return result;
+}
+
+
+static int test_body(const char *p,unsigned n,void *out) { return engine_wifi_test_parse(p,n,(struct engine_wifi_test_snapshot*)out); }
+int engine_wifi_test_fetch(const unsigned char ip[4], struct engine_wifi_test_snapshot *out, int *detail) {
+    static const char req[]="GET /engine-monitor/test HTTP/1.0\r\nConnection: close\r\n\r\n";
+    struct engine_wifi_test_snapshot zero={0,0,0,0,0,0};
+    int result;
+    if(!out||!detail)return -1;
+    *out=zero;
+    result=fetch(ip,req,sizeof(req)-1,test_body,out,160,detail);
+    if(result!=1)*out=zero;
+    return result;
+}
+struct live_context { const char *key,*nonce; struct engine_live_snapshot *out; };
+static int live_body(const char *p,unsigned n,void *raw) {
+    struct live_context *c=raw;
+    return engine_live_parse(p,n,c->key,c->nonce,c->out);
+}
+static unsigned append(char *dst,unsigned n,const char *src,unsigned len) {
+    for(unsigned i=0;i<len;i++)dst[n++]=src[i];
+    return n;
+}
+int engine_live_fetch(const unsigned char ip[4],const char *key,struct engine_live_snapshot *out,int *detail) {
+    static const char hex[]="0123456789abcdef", prefix[]="GET /engine-monitor/live?nonce=", suffix[]=" HTTP/1.0\r\nConnection: close\r\n\r\n";
+    char nonce[EM_NONCE_LEN],auth[64],signed_req[37],req[256];
+    unsigned char rnd[16];unsigned n=0;
+    struct engine_live_snapshot zero={{0},0};
+    struct live_context c={key,nonce,out};
+    HANDLE dll;
+    int (*random_bytes)(unsigned,unsigned char*);
+    int result;
+    if(!out||!detail)return -1;
+    *out=zero;*detail=0;
+    if(!private_ip(ip)||!engine_live_key_valid(key))return -1;
+    /* Use the documented OS random provider; never downgrade to a predictable nonce. */
+    dll=LoadLibraryW(L"coredll.dll");if(!dll)return -11;
+    random_bytes=(__typeof__(random_bytes))GetProcAddressW(dll,L"CeGenRandom");
+    result=random_bytes && random_bytes(sizeof(rnd),rnd);
+    if(!FreeLibrary(dll)||!result)return -11;
+    for(unsigned i=0;i<16;i++){nonce[2*i]=hex[rnd[i]>>4];nonce[2*i+1]=hex[rnd[i]&15];}
+    append(signed_req,0,"GET\n",4);append(signed_req,4,nonce,32);signed_req[36]='\n';
+    engine_live_mac(key,signed_req,sizeof(signed_req),auth);
+    n=append(req,n,prefix,sizeof(prefix)-1);n=append(req,n,nonce,32);
+    n=append(req,n,"&mac=",5);n=append(req,n,auth,64);n=append(req,n,suffix,sizeof(suffix)-1);
+    result=fetch(ip,req,n,live_body,&c,512,detail);
+    if(result!=1)*out=zero;
     return result;
 }

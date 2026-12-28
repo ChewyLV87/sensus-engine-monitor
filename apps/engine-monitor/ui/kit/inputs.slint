@@ -92,6 +92,7 @@ export component Field inherits VerticalLayout {
     in property <string> name: root.title;  // for tests and agents
     in property <string> placeholder;
     in property <bool> number;              // the number pad, for one number with one point; `text` is still a string
+    in property <bool> secret: false; // never expose a pairing code through a test tag
     in property <bool> digits;              // the number pad, for anything with more points, as a date
     in-out property <string> text <=> edit.text;
     callback edited(string);                // with every key: save here
@@ -102,11 +103,11 @@ export component Field inherits VerticalLayout {
         height: edit.min-height;
         min-width: 80px;
         horizontal-stretch: 1;
-        Tag { kind: "field"; name: root.name; value: root.text; }
+        Tag { kind: "field"; name: root.name; value: root.secret ? "" : root.text; }
         edit := LineEdit {
             width: 100%;
             height: 100%;
-            input-type: root.number ? InputType.decimal : InputType.text;
+            input-type: root.secret ? InputType.password : root.number ? InputType.decimal : InputType.text;
             changed has-focus => { if self.has-focus { Keys.numbers = root.number || root.digits; Keys.field-end = self.absolute-position.y + self.height; } }
             edited(t) => { root.edited(t); }
             accepted => { self.clear-focus(); root.done(); }
@@ -149,3 +150,4 @@ export component ColourChoice inherits HorizontalLayout {
         chosen => { Look.accent = i; Look.apply(); }
     }
 }
+

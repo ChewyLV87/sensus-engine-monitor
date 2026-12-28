@@ -3,13 +3,14 @@
 extern crate alloc;
 use alloc::{format, rc::Rc, string::String, vec::Vec};
 use core::cell::RefCell;
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 slint::include_modules!();
 mod shell;
 mod unit;
 mod prefs;
 mod diagnostics_recording;
 mod wifi;
+mod live;
 use prefs::Prefs;
 
 extern "C" { fn engine_bt_probe(detail: *mut i32) -> i32; }
@@ -32,10 +33,12 @@ fn refresh_gauges(ui: &Main, p: Prefs, demo: bool) {
         let (name,unit,example,v,min,max,low,high)=METRICS[i];
         let v = if i == 0 { boost.clamp(0.,4.) } else { v };
         let recorded = if replay { frame.and_then(|f| f[i]) } else { None };
-        let value = if demo { Some(v) } else { recorded };
+        let live = !demo && !replay && state.get_live_enabled();
+        let real = if live && (state.get_live_present() & (1i32 << i)) != 0 { state.get_live_values().row_data(i) } else { None };
+        let value = if demo { Some(v) } else { recorded.or(real) };
         let readout = if demo { if i == 0 {format!("{v:.2}")} else {example.into()} }
-                      else if let Some(m)=recorded { match i { 0 | 5 => format!("{m:.2}"), 6 | 7 | 10 => format!("{m:.1}"), _ => format!("{m:.0}") } } else {"N/A".into()};
-        Gauge { label:name.into(), short_name:SHORT_NAMES[i].into(), metric_id:i as i32, unit:unit.into(), readout:readout.into(), valid:value.is_some(),
+                      else if let Some(m)=value { match i { 0 | 5 | 10 => format!("{m:.2}"), 3 | 4 | 6 | 7 => format!("{m:.1}"), _ => format!("{m:.0}") } } else {"N/A".into()};
+        Gauge { label: (if live && i == 10 { "ECU supply" } else if live && i == 1 { "Estimated power" } else if live && i == 0 { "Boost above ambient" } else {name}).into(), short_name: (if live && i == 10 { "ECU SUPPLY" } else if live && i == 1 { "EST. POWER" } else {SHORT_NAMES[i]}).into(), metric_id:i as i32, unit:unit.into(), readout:readout.into(), valid:value.is_some(),
           fraction:value.map(|x| ((x-min)/(max-min)).clamp(0.,1.)).unwrap_or(0.), low:low.into(), high:high.into() }
     }).collect();
     state.set_gauges(ModelRc::from(Rc::new(VecModel::from(rows))));
@@ -66,6 +69,7 @@ impl shell::Hooks for AppHooks {
         ui.global::<State>().set_replay_label(diagnostics_recording::LABEL.into());
         refresh(ui,p,false);
         wifi::setup(ui);
+        live::setup(ui);
         let state=ui.global::<State>();
         let weak = ui.as_weak();
         state.on_check_bt(move || {
@@ -110,13 +114,14 @@ impl shell::Hooks for AppHooks {
         let (weak, data)=(ui.as_weak(),prefs.clone());
         state.on_choose_style(move |n| { if let Some(ui)=weak.upgrade() {let mut p=data.borrow_mut(); if (0..=4).contains(&n) {p.style=n as usize;} save(*p); apply_style(&ui,*p);} });
         let (weak, data)=(ui.as_weak(),prefs.clone());
-        state.on_choose_demo(move |on| {if let Some(ui)=weak.upgrade() {if ui.global::<State>().get_demo() != on {
+        state.on_choose_demo(move |on| {if let Some(ui)=weak.upgrade() {if on { ui.global::<State>().invoke_live_stop(); } if ui.global::<State>().get_demo() != on {
             if on { ui.global::<State>().set_replay_active(false); }
             refresh_gauges(&ui,*data.borrow(),on);
         }} });
         let (weak, data)=(ui.as_weak(),prefs.clone());
         state.on_choose_replay(move |on| {if let Some(ui)=weak.upgrade() {
             let state=ui.global::<State>();
+            if on { state.invoke_live_stop(); }
             if state.get_replay_active() != on {
                 state.set_replay_active(on);
                 refresh_gauges(&ui,*data.borrow(),false);
@@ -132,8 +137,13 @@ impl shell::Hooks for AppHooks {
         }});
         let (weak, data)=(ui.as_weak(),prefs.clone());
         state.on_boost_changed(move || {if let Some(ui)=weak.upgrade() {if ui.global::<State>().get_demo() {refresh_gauges(&ui,*data.borrow(),true);}} });
+        let (weak, data)=(ui.as_weak(),prefs.clone());
+        state.on_live_changed(move || { if let Some(ui)=weak.upgrade() { refresh_gauges(&ui,*data.borrow(),ui.global::<State>().get_demo()); } });
         let weak=ui.as_weak();
-        state.on_reset(move || {if let Some(ui)=weak.upgrade() {let p=Prefs::default(); *prefs.borrow_mut()=p; save(p); ui.global::<State>().set_edit_slot(-1); ui.global::<State>().set_replay_active(false); ui.global::<State>().set_replay_frame(0); refresh(&ui,p,false); ui.global::<State>().set_demo_boost(1.42);}});
+        state.on_reset(move || {if let Some(ui)=weak.upgrade() {ui.global::<State>().invoke_live_stop(); let p=Prefs::default(); *prefs.borrow_mut()=p; save(p); ui.global::<State>().set_edit_slot(-1); ui.global::<State>().set_replay_active(false); ui.global::<State>().set_replay_frame(0); refresh(&ui,p,false); ui.global::<State>().set_demo_boost(1.42);}});
     }
+    fn tick(ui:&Main) { ui.global::<State>().invoke_live_poll(); }
+    fn hidden(ui:&Main) { let state=ui.global::<State>(); if state.get_live_enabled() || state.get_live_busy() {state.invoke_live_stop();} }
 }
+
 

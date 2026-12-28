@@ -1,6 +1,6 @@
 [package]
 name = "engine-monitor"
-version = "0.2.3-beta"
+version = "0.2.4-beta"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false
@@ -18,4 +18,5 @@ opt-level = 2
 lto = true
 codegen-units = 1
 [workspace]
+
 

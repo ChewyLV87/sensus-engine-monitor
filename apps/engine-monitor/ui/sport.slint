@@ -33,8 +33,8 @@ export component SportHeader inherits Rectangle {
     height: 34px;
     ReferenceFrame { kind: 2; width: 100%; height: 100%; }
     Text { x: 31px; y: 1px; width: parent.width - 170px; height: parent.height - 2px; text: root.title; color: #f0f0f0; font-size: 17px; font-weight: 700; font-italic: true; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
-    Rectangle { x: parent.width - 131px; y: 14px; width: 7px; height: 7px; border-radius: 4px; background: State.demo || State.replay-active ? #ffc452 : #aaaaaa; }
-    Text { x: parent.width - 119px; y: 0px; width: 82px; height: 100%; text: State.demo ? "DEMO DATA" : State.replay-active ? "REPLAY" : "NO DATA"; color: #ffffff; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+    Rectangle { x: parent.width - 131px; y: 14px; width: 7px; height: 7px; border-radius: 4px; background: State.demo || State.replay-active ? #ffc452 : State.live-present != 0 ? #72e847 : #aaaaaa; }
+    Text { x: parent.width - 119px; y: 0px; width: 82px; height: 100%; text: State.demo ? "DEMO DATA" : State.replay-active ? "REPLAY" : State.live-present != 0 ? "LIVE DATA" : "NO DATA"; color: #ffffff; font-size: 13px; font-weight: 600; vertical-alignment: center; }
     Rectangle { x: parent.width - 36px; y: 0px; width: 35px; height: 34px;
         Image { source: @image-url("hd-assets/icon-gear.png"); width: 21px; height: 21px; }
         Tag { kind: "button"; name: "Quick settings"; }
@@ -60,3 +60,4 @@ export component ReferenceNav inherits HorizontalLayout {
     NavButton { label: "TRIP"; tag-name: "Trip"; glyph: @image-url("hd-assets/icon-road.png"); selected: App.page == 2; clicked => { State.edit-slot = -1; App.page = 2; } }
     NavButton { label: "SETTINGS"; tag-name: "Settings"; glyph: @image-url("hd-assets/icon-gear.png"); selected: App.page == 1; clicked => { State.settings-tab = 0; State.edit-slot = -1; App.page = 1; } }
 }
+
