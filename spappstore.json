@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "ChewyLV87 Sensus",
+  "discoverable": false,
+  "apps": [
+    {
+      "id": "0x000000E7",
+      "name": "Engine Monitor",
+      "version": "0.16.0",
+      "versionCode": 160,
+      "summary": "Experimental parked test only. Read-only DoIP, 60 seconds. Direct connection unverified. Unofficial software may disrupt Sensus.",
+      "author": "ChewyLV87",
+      "url": "packages/0x000000E7-0.16.0.zip",
+      "size": 557568,
+      "sha256": "ecd0431b1a6c605e6647804ddc0b87ebc6324a0c9dda1d0bc02e676b3fc29961",
+      "ihu": [
+        "3.2"
+      ]
+    }
+  ]
+}
