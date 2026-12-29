@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.19.0",
-      "versionCode": 190,
-      "summary": "Experimental parked test. Check BT before entering your vLinker Classic address. 60 s read-only ECM samples. Bluetooth and decoding unverified on IHU.",
+      "version": "0.20.0",
+      "versionCode": 200,
+      "summary": "Experimental parked test. Find vLinker via Bluetooth Classic or enter its address. Confirm before connecting. 16 read-only ECM measurements. IHU support unverified.",
       "author": "ChewyLV87",
-      "url": "packages/0x000000E7-0.19.0.zip",
-      "size": 562976,
-      "sha256": "6eaba90494aaaed9120333c5e658ace8c1b72aa644da4710948e275e9526ec56",
+      "url": "packages/0x000000E7-0.20.0.zip",
+      "size": 564513,
+      "sha256": "6721fc4d905afcae7bfbf52f4f10e255e6a8b0860dec5c6052f5a5255c0de216",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.19.0",
+          "versionCode": 190,
+          "url": "packages/0x000000E7-0.19.0.zip",
+          "size": 562976,
+          "sha256": "6eaba90494aaaed9120333c5e658ace8c1b72aa644da4710948e275e9526ec56",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.17.0",
           "versionCode": 170,
