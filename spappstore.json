@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.31.0",
-      "versionCode": 310,
-      "summary": "B5 parked test: install a54-b5/EngineMonitor-B5.apk on phone. Tap a dial for experimental 8G PS/Nm or boost for ATF and AdBlue comparison. Untested on car.",
+      "version": "0.32.0",
+      "versionCode": 320,
+      "summary": "Parked, no phone needed. Settings > IHU Test. Run A then B to compare immediate and delayed Sensus fuel reads and Qt event counts. Untested in car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.31.0.zip",
-      "size": 576093,
-      "sha256": "c82f094d701a3eaf848b8d3d0378fa080ce2460097fb179e49ba7091f80e36ca",
+      "url": "packages/0x000000E7-0.32.0.zip",
+      "size": 576768,
+      "sha256": "e22fff702543f5402a2bc39b6a2cc8cca7abb0fe1c0d32bcd007b6b902583d27",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.31.0",
+          "versionCode": 310,
+          "url": "packages/0x000000E7-0.31.0.zip",
+          "size": 576093,
+          "sha256": "c82f094d701a3eaf848b8d3d0378fa080ce2460097fb179e49ba7091f80e36ca",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.30.0",
           "versionCode": 300,
