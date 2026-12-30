@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.33.0",
-      "versionCode": 330,
-      "summary": "Parked IHU 3.2 test. Settings > APS Check. Fuel average RAW snapshot and oil sensor configuration if available. Experimental, untested in car. No phone required.",
+      "version": "0.34.0",
+      "versionCode": 340,
+      "summary": "APS Check now shows button feedback, attempts, complete reads and unchanged results. Parked only. Experimental IHU 3.2 test.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.33.0.zip",
-      "size": 577955,
-      "sha256": "6f898fba2575aad759b51821140c5a1d76017fee045665911cf607048fb55a74",
+      "url": "packages/0x000000E7-0.34.0.zip",
+      "size": 578324,
+      "sha256": "0b325d9fb5c8cca1982d2743c6e2f201aee01a21f8067613b34a1c7ea54c50d0",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.33.0",
+          "versionCode": 330,
+          "url": "packages/0x000000E7-0.33.0.zip",
+          "size": 577955,
+          "sha256": "6f898fba2575aad759b51821140c5a1d76017fee045665911cf607048fb55a74",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.32.0",
           "versionCode": 320,
