@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.34.0",
-      "versionCode": 340,
-      "summary": "APS Check now shows button feedback, attempts, complete reads and unchanged results. Parked only. Experimental IHU 3.2 test.",
+      "version": "0.35.0",
+      "versionCode": 350,
+      "summary": "Settings > VF Test. Parked only. Compare Qt event counts in three 10 s windows. Local interface checks only, no raw vehicle subscription or engine readings. Untested in car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.34.0.zip",
-      "size": 578324,
-      "sha256": "0b325d9fb5c8cca1982d2743c6e2f201aee01a21f8067613b34a1c7ea54c50d0",
+      "url": "packages/0x000000E7-0.35.0.zip",
+      "size": 579792,
+      "sha256": "fd71289a58a499957ca2bd95479598e52f562b1da556c3c96dc9b6efa0c1dbf9",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.34.0",
+          "versionCode": 340,
+          "url": "packages/0x000000E7-0.34.0.zip",
+          "size": 578324,
+          "sha256": "0b325d9fb5c8cca1982d2743c6e2f201aee01a21f8067613b34a1c7ea54c50d0",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.33.0",
           "versionCode": 330,
