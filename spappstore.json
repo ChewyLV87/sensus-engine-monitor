@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.27.0",
-      "versionCode": 270,
-      "summary": "Parked IHU 3.2 check: Settings > Native Signals > AdBlue / Coolant. Tests QML visibility of SCR fields and guessed coolant names only. No confirmed live readings.",
+      "version": "0.28.0",
+      "versionCode": 280,
+      "summary": "IHU 3.2 parked test only. Native Signals > AdBlue / Coolant > Run Native Check. C++ Qt type and property checks only. No live measurements. Untested on IHU, may crash.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.27.0.zip",
-      "size": 571443,
-      "sha256": "33e30a73868fe9a263f18e7587a248c6cc6810e850cb58a32a844f668b0181cf",
+      "url": "packages/0x000000E7-0.28.0.zip",
+      "size": 571931,
+      "sha256": "6bbd9cd296786b77f07edaa39c64300b8f027bacb53d509ffb9f13b2f18f0c71",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.27.0",
+          "versionCode": 270,
+          "url": "packages/0x000000E7-0.27.0.zip",
+          "size": 571443,
+          "sha256": "33e30a73868fe9a263f18e7587a248c6cc6810e850cb58a32a844f668b0181cf",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.26.0",
           "versionCode": 260,
