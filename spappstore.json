@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.25.0",
-      "versionCode": 250,
-      "summary": "Experimental parked test: Settings > Native Signals > Start Live Test. Counts infoUpdated events for 30 s. Optional fuel integers have unknown units. Untested on IHU, may crash.",
+      "version": "0.26.0",
+      "versionCode": 260,
+      "summary": "IHU 3.2 parked test only. Native Signals > Start Live Test > Read Fuel RAW. Current min, max and changes. Sensus average scaling provisional. Experimental, may crash.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.25.0.zip",
-      "size": 570293,
-      "sha256": "87e6dbb1c7da3c973df5a813b6cbf8cf02929d2bd7e86c9bfec83ecfa692249e",
+      "url": "packages/0x000000E7-0.26.0.zip",
+      "size": 570489,
+      "sha256": "3d5bc6af7c32bc951e0787512cbfa1a8816bcc9f90edcbf958f2dc16a438850a",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.25.0",
+          "versionCode": 250,
+          "url": "packages/0x000000E7-0.25.0.zip",
+          "size": 570293,
+          "sha256": "87e6dbb1c7da3c973df5a813b6cbf8cf02929d2bd7e86c9bfec83ecfa692249e",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.24.0",
           "versionCode": 240,
