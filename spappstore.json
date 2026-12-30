@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.23.0",
-      "versionCode": 230,
-      "summary": "Parked test only. Direct DoIP with RA11 and Bluetooth diagnostics. Read-only, 60 s. Not verified on IHU.",
+      "version": "0.24.0",
+      "versionCode": 240,
+      "summary": "Settings > Native Signals checks seven local API exports. No live engine values in this check. Parked test only. IHU 3.2 unverified.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.23.0.zip",
-      "size": 566814,
-      "sha256": "c96a5f9c701d17b8ae6f9e82978b61150aa8bff5fe937d5cc6ba965c02ad4815",
+      "url": "packages/0x000000E7-0.24.0.zip",
+      "size": 568053,
+      "sha256": "7535cd8f28c5324249995cb97cd370fcfc6276e34eb457a920282c11a7d4da7e",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.23.0",
+          "versionCode": 230,
+          "url": "packages/0x000000E7-0.23.0.zip",
+          "size": 566814,
+          "sha256": "c96a5f9c701d17b8ae6f9e82978b61150aa8bff5fe937d5cc6ba965c02ad4815",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.2.0-beta",
           "versionCode": 2,
