@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.29.0",
-      "versionCode": 290,
-      "summary": "Samsung A54 Wi-Fi Bridge. Requires separate Android APK in a54/. Private network, parked test only. Experimental, untested on car.",
+      "version": "0.30.0",
+      "versionCode": 300,
+      "summary": "Settings > B5 Test. Parked 30 s APS fuel and local API check. A54 0.29 optional for OBD reference. No direct SCR, oil or RPM feed. Experimental, untested on IHU.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.29.0.zip",
-      "size": 573600,
-      "sha256": "c24a50b1ca57ab7b2a5d9614078a1f07ec59b37ec2a053193f43d5b48b99421e",
+      "url": "packages/0x000000E7-0.30.0.zip",
+      "size": 575342,
+      "sha256": "d1c09ae7e54879352bfd0e8e7efd49c33d28c608fbcf849d3dd506364fa9b053",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.29.0",
+          "versionCode": 290,
+          "url": "packages/0x000000E7-0.29.0.zip",
+          "size": 573600,
+          "sha256": "c24a50b1ca57ab7b2a5d9614078a1f07ec59b37ec2a053193f43d5b48b99421e",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.28.0",
           "versionCode": 280,
