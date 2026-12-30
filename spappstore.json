@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.26.0",
-      "versionCode": 260,
-      "summary": "IHU 3.2 parked test only. Native Signals > Start Live Test > Read Fuel RAW. Current min, max and changes. Sensus average scaling provisional. Experimental, may crash.",
+      "version": "0.27.0",
+      "versionCode": 270,
+      "summary": "Parked IHU 3.2 check: Settings > Native Signals > AdBlue / Coolant. Tests QML visibility of SCR fields and guessed coolant names only. No confirmed live readings.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.26.0.zip",
-      "size": 570489,
-      "sha256": "3d5bc6af7c32bc951e0787512cbfa1a8816bcc9f90edcbf958f2dc16a438850a",
+      "url": "packages/0x000000E7-0.27.0.zip",
+      "size": 571443,
+      "sha256": "33e30a73868fe9a263f18e7587a248c6cc6810e850cb58a32a844f668b0181cf",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.26.0",
+          "versionCode": 260,
+          "url": "packages/0x000000E7-0.26.0.zip",
+          "size": 570489,
+          "sha256": "3d5bc6af7c32bc951e0787512cbfa1a8816bcc9f90edcbf958f2dc16a438850a",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.25.0",
           "versionCode": 250,
