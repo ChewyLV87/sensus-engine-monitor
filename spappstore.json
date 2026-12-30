@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.32.0",
-      "versionCode": 320,
-      "summary": "Parked, no phone needed. Settings > IHU Test. Run A then B to compare immediate and delayed Sensus fuel reads and Qt event counts. Untested in car.",
+      "version": "0.33.0",
+      "versionCode": 330,
+      "summary": "Parked IHU 3.2 test. Settings > APS Check. Fuel average RAW snapshot and oil sensor configuration if available. Experimental, untested in car. No phone required.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.32.0.zip",
-      "size": 576768,
-      "sha256": "e22fff702543f5402a2bc39b6a2cc8cca7abb0fe1c0d32bcd007b6b902583d27",
+      "url": "packages/0x000000E7-0.33.0.zip",
+      "size": 577955,
+      "sha256": "6f898fba2575aad759b51821140c5a1d76017fee045665911cf607048fb55a74",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.32.0",
+          "versionCode": 320,
+          "url": "packages/0x000000E7-0.32.0.zip",
+          "size": 576768,
+          "sha256": "e22fff702543f5402a2bc39b6a2cc8cca7abb0fe1c0d32bcd007b6b902583d27",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.31.0",
           "versionCode": 310,
