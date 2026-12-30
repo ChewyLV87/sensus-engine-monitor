@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.28.0",
-      "versionCode": 280,
-      "summary": "IHU 3.2 parked test only. Native Signals > AdBlue / Coolant > Run Native Check. C++ Qt type and property checks only. No live measurements. Untested on IHU, may crash.",
+      "version": "0.29.0",
+      "versionCode": 290,
+      "summary": "Samsung A54 Wi-Fi Bridge. Requires separate Android APK in a54/. Private network, parked test only. Experimental, untested on car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.28.0.zip",
-      "size": 571931,
-      "sha256": "6bbd9cd296786b77f07edaa39c64300b8f027bacb53d509ffb9f13b2f18f0c71",
+      "url": "packages/0x000000E7-0.29.0.zip",
+      "size": 573600,
+      "sha256": "c24a50b1ca57ab7b2a5d9614078a1f07ec59b37ec2a053193f43d5b48b99421e",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.28.0",
+          "versionCode": 280,
+          "url": "packages/0x000000E7-0.28.0.zip",
+          "size": 571931,
+          "sha256": "6bbd9cd296786b77f07edaa39c64300b8f027bacb53d509ffb9f13b2f18f0c71",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.27.0",
           "versionCode": 270,
