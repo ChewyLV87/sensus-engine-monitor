@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.38.0",
-      "versionCode": 380,
-      "summary": "Settings > USB. Create EMLOGS on FAT32 USB. Export last 120 local samples to JSON + CSV before closing. Parked only. USB untested in car.",
+      "version": "0.39.0",
+      "versionCode": 390,
+      "summary": "Settings > USB > Check USB. Detect UH drives and EMLOGS on FAT32 USB. Export JSON + CSV with test IDs and VF windows. Parked only. Untested in car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.38.0.zip",
-      "size": 586563,
-      "sha256": "1404a953c8736e5ff8724a6dde6f03bc0c604a896d569bd7b3b720c95b6a0ed0",
+      "url": "packages/0x000000E7-0.39.0.zip",
+      "size": 587523,
+      "sha256": "c0313dfb8fd46700328ae91d4fbea25a09120b1a0528c5c1133fe42dfa437e05",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.38.0",
+          "versionCode": 380,
+          "url": "packages/0x000000E7-0.38.0.zip",
+          "size": 586563,
+          "sha256": "1404a953c8736e5ff8724a6dde6f03bc0c604a896d569bd7b3b720c95b6a0ed0",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.37.0",
           "versionCode": 370,
