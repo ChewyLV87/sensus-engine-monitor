@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.36.0",
-      "versionCode": 360,
-      "summary": "Settings > Qt Methods. Local QIVICarSignal method names and types. Checks door, car info and SCR type names only. Parked only. Untested in car.",
+      "version": "0.37.0",
+      "versionCode": 370,
+      "summary": "Settings > Logs. Optional 5 min upload via PC relay to private GitHub repo. Trusted private hotspot only. Parked test, untested in car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.36.0.zip",
-      "size": 582041,
-      "sha256": "75a5a63c58dc1128cf07d3b4a416d20fac01f488aec13dd5c75938affe10d707",
+      "url": "packages/0x000000E7-0.37.0.zip",
+      "size": 584154,
+      "sha256": "6fdf454168e637c93145ff9a6ffc7f3ae97da6ed6c9c54d82a5b64ff077c1ccc",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.36.0",
+          "versionCode": 360,
+          "url": "packages/0x000000E7-0.36.0.zip",
+          "size": 582041,
+          "sha256": "75a5a63c58dc1128cf07d3b4a416d20fac01f488aec13dd5c75938affe10d707",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.35.0",
           "versionCode": 350,
