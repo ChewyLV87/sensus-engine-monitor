@@ -6,17 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.30.0",
-      "versionCode": 300,
-      "summary": "Settings > B5 Test. Parked 30 s APS fuel and local API check. A54 0.29 optional for OBD reference. No direct SCR, oil or RPM feed. Experimental, untested on IHU.",
+      "version": "0.31.0",
+      "versionCode": 310,
+      "summary": "B5 parked test: install a54-b5/EngineMonitor-B5.apk on phone. Tap a dial for experimental 8G PS/Nm or boost for ATF and AdBlue comparison. Untested on car.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.30.0.zip",
-      "size": 575342,
-      "sha256": "d1c09ae7e54879352bfd0e8e7efd49c33d28c608fbcf849d3dd506364fa9b053",
+      "url": "packages/0x000000E7-0.31.0.zip",
+      "size": 576093,
+      "sha256": "c82f094d701a3eaf848b8d3d0378fa080ce2460097fb179e49ba7091f80e36ca",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.30.0",
+          "versionCode": 300,
+          "url": "packages/0x000000E7-0.30.0.zip",
+          "size": 575342,
+          "sha256": "d1c09ae7e54879352bfd0e8e7efd49c33d28c608fbcf849d3dd506364fa9b053",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.29.0",
           "versionCode": 290,
