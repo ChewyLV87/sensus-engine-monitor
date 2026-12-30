@@ -6,15 +6,27 @@
     {
       "id": "0x000000E7",
       "name": "Engine Monitor",
-      "version": "0.2.0-beta",
-      "versionCode": 2,
-      "summary": "Experimental demo. Simulator tests 14/14. Hardware not validated.",
+      "version": "0.23.0",
+      "versionCode": 230,
+      "summary": "Parked test only. Direct DoIP with RA11 and Bluetooth diagnostics. Read-only, 60 s. Not verified on IHU.",
       "author": "Ziedonis",
-      "url": "packages/0x000000E7-0.2.0-beta.zip",
-      "size": 2459321,
-      "sha256": "bde292da030713cee46d7b34214a24f84ff717848eea35f008c256f1918410d4",
+      "url": "packages/0x000000E7-0.23.0.zip",
+      "size": 566814,
+      "sha256": "c96a5f9c701d17b8ae6f9e82978b61150aa8bff5fe937d5cc6ba965c02ad4815",
       "ihu": [
         "3.2"
+      ],
+      "versions": [
+        {
+          "version": "0.2.0-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000E7-0.2.0-beta.zip",
+          "size": 2459321,
+          "sha256": "bde292da030713cee46d7b34214a24f84ff717848eea35f008c256f1918410d4",
+          "ihu": [
+            "3.2"
+          ]
+        }
       ]
     }
   ]
